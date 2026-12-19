@@ -1,0 +1,26 @@
+---
+source: paylane_webhook_troubleshooting.txt
+doc_type: troubleshooting
+last_updated: 2026-01-28
+access_level: public
+---
+
+WEBHOOKS NOT WORKING - collected notes
+
+(copied over from the old wiki, formatting got lost, sorry)
+
+ok so most webhook tickets are the same four or five things and people keep asking so here is everything in one place. first thing to check is whether the endpoint is reachable from the internet at all, localhost does not count, and neither does anything behind a company vpn. second thing is the status code. we only treat 2xx as success. a redirect is not success. a 200 with an error message in the body IS success as far as we can tell, because we never read the body, so if your framework swallows exceptions and returns 200 then you will lose the event and nobody will notice. third thing is speed. do not do the work inside the handler. put the event on a queue, answer, then do the work. fourth thing is the signature and this is the big one. the PayLane-Signature header is computed over the raw bytes of the body. if your framework parses the json and you turn it back into a string, the spacing or the key order changes and the signature will not match and you get PL-4001. express does this by default, so does anything with automatic json middleware. get the raw body before the middleware touches it. if you are sure that the raw body is right, check that you are using the webhook signing secret and not the api key, they look similar and people mix them up all the time. also check that you did not paste the test mode secret into the live config. test and live are set up seperately and have different secrets. fifth thing is duplicates. we retry when we do not get a 2xx so you can see the same event twice, for example when your server did the work but answered too late. store the event id and skip the ones you have already seen. do not assume that order is kept either, a refund event can show up before the charge event that it belongs to, so look up the current state from the api if order matters to you.
+
+retrys: 6 of them. 30s then 60s then 120s then 240s then 480s then 960s. after that we give up on that event.
+
+if you replay a request yourself while debugging, remember idempotency keys. they last 48 hours so use a new one if you change anything.
+
+checklist
+- reachable from outside?
+- returns 2xx?
+- returns it fast?
+- raw body?
+- right secret, right mode?
+- handles duplicates?
+
+still broken -> email support w/ the error code and the time it happend
