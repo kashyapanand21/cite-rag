@@ -14,3 +14,18 @@ FIXED_SIZE_TOKENS = 300
 FIXED_OVERLAP_TOKENS = 50
 
 STRATEGIES = ("heading", "fixed")
+
+
+# Retrieval
+CANDIDATES = 20       
+FINAL_K = 5           
+RRF_K = 60            
+DENSE_WEIGHT = 1.0    
+SPARSE_WEIGHT = 1.0
+
+ACCESS = {
+    "public": ["public"],
+    "internal": ["public", "internal"],
+}
+
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L6-v2"
