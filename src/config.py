@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,3 +30,7 @@ ACCESS = {
 }
 
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L6-v2"
+
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
+LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")
+MIN_RERANK_SCORE = -4.0   
